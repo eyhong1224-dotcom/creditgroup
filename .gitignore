@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+.streamlit/secrets.toml
+.env
+dart_web_data/
+*.sqlite3*
