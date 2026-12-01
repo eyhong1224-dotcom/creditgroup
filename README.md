@@ -5,7 +5,9 @@
 1. 이 폴더의 파일을 GitHub 저장소의 루트에 올립니다. 숨김 파일인 `.gitignore`도 포함합니다.
 2. Streamlit Community Cloud의 **Create app**에서 저장소와 브랜치를 선택합니다.
 3. **Main file path**에 `streamlit_app.py`를 입력하고, Advanced settings에서 Python 3.12를 선택한 뒤 배포합니다.
-4. 앱에서 기업명과 사업자등록번호를 입력해 보고서를 수집합니다. **외감사 심사** 탭에서 본인의 OpenAI API 키를 입력하고 **심사 결과 보기**를 누릅니다.
+4. 앱에서 기업명과 사업자등록번호를 입력해 보고서를 수집합니다. 메인 화면의 **외감사 5개 항목 심사**에서 **심사 결과 새 탭에서 보기**를 누릅니다.
+
+Cloud 화면은 Windows에서 `Run_DART_OpenAI_Test.bat`가 실행하던 `DART_Dashboard.html`을 바탕으로 합니다. Cloud에서는 배치 파일 없이 `streamlit_app.py`가 같은 화면의 조회·수집·심사 요청을 처리합니다.
 
 보고서 및 심사 결과는 브라우저 접속 세션에 연결된 임시 공간을 사용하므로, 세션이 종료되거나 앱이 재시작되면 다시 수집할 수 있습니다. 보관할 결과는 TXT 또는 HTML로 내려받으세요.
 

@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DART 사업보고서 일괄 수집과 3개년 재무 비교">
+  <title>DART 재무 대시보드</title>
+  <style>
+:root {
+  color-scheme: light;
+  font-family: 'Segoe UI', 'Malgun Gothic', system-ui, sans-serif;
+  color: #172637;
+  background: #f0f4f7;
+  font-synthesis: none;
+  --ink: #172637;
+  --muted: #4e6275;
+  --border: #dbe4ec;
+  --blue: #1449ad;
+  --blue-pale: #e9f1ff;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 320px; }
+button, textarea, select { font: inherit; }
+button, select { cursor: pointer; }
+button:focus-visible, a:focus-visible, textarea:focus-visible, select:focus-visible, .table-scroll:focus-visible { outline: 3px solid #6998ff; outline-offset: 3px; }
+a { color: var(--blue); }
+h1, h2, h3, p { margin: 0; }
+.topbar { background: #14263e; color: #fff; }
+.topbar-inner { min-height: 65px; max-width: 1328px; margin: auto; padding: 0 34px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 11px; font-size: 1.04rem; font-weight: 720; letter-spacing: -.025em; }
+.mark { width: 32px; height: 32px; display: flex; align-items: end; justify-content: center; gap: 3px; padding: 8px 5px; border-radius: 8px; background: #477af0; }
+.mark i { display: block; width: 4px; background: #fff; border-radius: 1px; height: 6px; }
+.mark i:nth-child(2) { height: 11px; }
+.mark i:nth-child(3) { height: 16px; }
+.source-site { color: #dbe7fb; font-size: .875rem; text-decoration: none; }
+.source-site:hover { color: white; text-decoration: underline; }
+.review { padding: 18px 22px; border-top: 1px solid var(--border); background: #f8faff; }
+.review form { margin-top: 12px; }
+.review-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.review-controls input { flex: 1 1 240px; min-width: 0; border: 1px solid #a8bacb; border-radius: 7px; padding: 10px; font: inherit; }
+.review-controls .primary { width: auto; padding-inline: 16px; }
+.workspace { max-width: 1328px; margin: auto; padding: 33px 34px 54px; }
+.intro { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 28px; }
+h1 { font-size: clamp(1.8rem, 3vw, 2.45rem); letter-spacing: -.065em; line-height: 1.22; font-weight: 750; }
+.intro p { margin-top: 10px; color: var(--muted); line-height: 1.55; }
+.storage-status { display: flex; gap: 8px; align-items: center; white-space: nowrap; background: #fff; border: 1px solid var(--border); padding: 7px 11px; border-radius: 22px; color: #355166; font-size: .875rem; }
+.storage-status span { width: 7px; height: 7px; border-radius: 50%; background: #168364; }
+.local-notice { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; margin-bottom: 18px; padding: 12px 16px; background: var(--blue-pale); border: 1px solid #c8daf9; border-radius: 9px; font-size: .9rem; line-height: 1.55; }
+.local-notice a { font-weight: 680; }
+.layout { display: grid; grid-template-columns: minmax(280px, 327px) minmax(0, 1fr); align-items: start; gap: 20px; }
+.panel { background: white; border: 1px solid #d8e3ec; border-radius: 15px; box-shadow: 0 4px 14px #17263708; min-width: 0; }
+.intake { padding: 22px; }
+.panel-heading, .results-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+h2 { font-size: 1.19rem; font-weight: 740; letter-spacing: -.04em; }
+h3 { font-size: 1rem; font-weight: 700; }
+.tag, .count { background: var(--blue-pale); color: #164593; padding: 5px 8px; border-radius: 6px; font-size: .83rem; white-space: nowrap; font-weight: 680; }
+#collect-form { margin-top: 22px; }
+label { display: block; font-weight: 690; font-size: .92rem; margin-bottom: 6px; }
+.hint { color: var(--muted); font-size: .875rem; line-height: 1.55; word-break: keep-all; }
+textarea { display: block; width: 100%; border: 1px solid #b7c8d8; padding: 11px; border-radius: 8px; background: #f8fafc; color: var(--ink); line-height: 1.58; margin-top: 12px; resize: vertical; min-height: 132px; }
+textarea::placeholder { color: #586c83; }
+.input-meta { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: 6px; color: var(--muted); font-size: .875rem; }
+.text-button { padding: 4px 0; background: none; border: 0; border-radius: 3px; color: var(--blue); font-weight: 650; font-size: .875rem; white-space: nowrap; }
+.text-button:hover { text-decoration: underline; }
+.primary { width: 100%; display: block; border: 0; border-radius: 8px; background: #1b51ba; color: #fff; padding: 11px; margin-top: 15px; font-size: .95rem; font-weight: 710; }
+.primary:hover { background: #14439e; }
+.primary:disabled { cursor: wait; background: #51698a; }
+.file-preview .primary:disabled { cursor: default; }
+.form-error { color: #a2252e; background: #fff1f1; padding: 10px; border-radius: 6px; font-size: .875rem; line-height: 1.5; margin-top: 10px; }
+.progress-area { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 19px; }
+.progress-empty { margin-top: 10px; }
+.job-item { margin-top: 9px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
+.job-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: .9rem; }
+.job-item p { margin-top: 5px; overflow-wrap: anywhere; }
+.status-label { white-space: nowrap; color: #355166; font-weight: 690; }
+.done { color: #126349; }.partial { color: #835e14; }.error { color: #a2252e; }.working { color: #1449ad; }
+.results-head { padding: 21px 23px 17px; align-items: end; }
+.results-head .hint { margin-top: 6px; }
+.company-picker { min-width: 170px; }
+.company-picker label { font-size: .825rem; color: var(--muted); }
+select { appearance: none; width: 100%; max-width: 285px; background: #f8fafc; background-image: linear-gradient(45deg, transparent 50%, #3f5877 50%), linear-gradient(135deg, #3f5877 50%, transparent 50%); background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%; background-size: 5px 5px; background-repeat: no-repeat; border: 1px solid #b7c8d8; border-radius: 7px; padding: 7px 27px 7px 9px; color: var(--ink); font-size: .875rem; }
+.company-meta { padding: 0 23px 15px; color: var(--muted); font-size: .875rem; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.company-meta strong { color: var(--ink); font-size: 1rem; }
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+table { border-collapse: collapse; width: 100%; min-width: 570px; table-layout: fixed; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 12px 18px; border-bottom: 1px solid #e8eef4; }
+th:first-child { text-align: left; width: 28%; padding-left: 23px; }
+thead th { color: #3c526a; background: #f4f7fa; font-size: .875rem; height: 49px; vertical-align: middle; }
+thead th:nth-child(2) { background: var(--blue-pale); color: #154594; }
+thead small { display: block; min-height: 0; margin-top: 2px; font-size: .825rem; font-weight: 550; }
+tbody th { font-size: .875rem; color: #33495f; font-weight: 660; }
+tbody td { font-size: .9rem; color: #233c55; white-space: nowrap; }
+#metric-rows td:nth-child(2) { background: #f1f6ff; color: #143f83; font-weight: 720; }
+tbody tr:last-child > * { border-bottom: none; }
+tbody tr.group-start > * { border-top: 2px solid #dce6ee; }
+.cell-button { color: inherit; border: 0; border-radius: 3px; padding: 0; font: inherit; background: none; font-variant-numeric: inherit; }
+.cell-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.missing { font-size: .825rem; color: #5a6f83; font-weight: 500; }
+.negative, .cell-button.negative { color: #a2252e; }
+.good { color: #126349; }
+.results-foot { display: flex; justify-content: space-between; gap: 14px; align-items: start; padding: 13px 23px; }
+.results-foot p { font-size: .825rem; line-height: 1.55; color: var(--muted); }
+.results-foot strong { color: #344d66; margin-right: 4px; }
+.results-foot .text-button { padding-top: 0; }
+.notes { border-top: 1px solid var(--border); padding: 22px 23px; }
+.notes-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.notes-heading .hint { margin-top: 6px; }
+.notes-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0 10px; }
+.notes-filters label { font-size: .825rem; color: var(--muted); }
+.notes-filter { min-width: 108px; }
+.notes-search { flex: 1 1 175px; }
+.notes-search input { width: 100%; border: 1px solid #b7c8d8; border-radius: 7px; background: #f8fafc; color: var(--ink); padding: 7px 9px; font: inherit; font-size: .875rem; }
+.notes-search input:focus-visible, .note summary:focus-visible, .note-table-scroll:focus-visible { outline: 3px solid #6998ff; outline-offset: -3px; }
+.notes-status { margin: 12px 0 0; }
+.note-source { font-size: .875rem; font-weight: 650; }
+.note-list { max-height: 570px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: 9px; margin-top: 11px; }
+.note + .note { border-top: 1px solid var(--border); }
+.note summary { cursor: pointer; padding: 11px 15px; color: #294766; font-size: .9rem; font-weight: 670; line-height: 1.5; }
+.note summary:hover, .note[open] summary { background: var(--blue-pale); }
+.note[open] summary { position: sticky; z-index: 1; top: 0; }
+.note-body { padding: 13px 15px 16px; font-size: .9rem; line-height: 1.65; color: #34495e; overflow-wrap: anywhere; }
+.note-body p + p, .note-body .note-table-scroll + p, .note-body p + .note-table-scroll { margin-top: 10px; }
+.note-table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+.note-table-scroll + .note-table-scroll { margin-top: 5px; }
+.note-table { width: max-content; min-width: 100%; table-layout: auto; }
+.note-table th, .note-table td { padding: 6px 10px; height: auto; font-size: .85rem; text-align: left; background: transparent; color: inherit; font-weight: 450; white-space: normal; }
+.note-table td { max-width: 28rem; }
+.note-table th:first-child, .note-table td:first-child { width: auto; padding-left: 10px; }
+.note-table th, .note-table th:nth-child(2) { background: #edf3fa; font-weight: 690; }
+.note-table tr:nth-child(even) td { background: #f7f9fc; }
+.note-table td.number { text-align: right; white-space: nowrap; }
+.note-table-fragment { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.note-table-fragment span { max-width: 28rem; }
+.note-table-caption { font-weight: 670; color: #294766; }
+.reports { border-top: 1px solid var(--border); padding: 17px 23px 21px; }
+.report-list { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+.report-link { text-decoration: none; padding: 7px 9px; border: 1px solid #cfdbeb; border-radius: 7px; background: #f8faff; line-height: 1.4; font-size: .875rem; }
+.report-link:hover { text-decoration: underline; }
+.report-link small { color: var(--muted); margin-left: 4px; font-size: .78rem; }
+dialog { border: 1px solid var(--border); border-radius: 13px; box-shadow: 0 12px 50px #14263e3f; color: var(--ink); padding: 22px; max-width: min(580px, calc(100vw - 32px)); width: 100%; }
+dialog::backdrop { background: #12263e7a; }
+.dialog-head { display: flex; justify-content: space-between; margin-bottom: 15px; gap: 14px; align-items: center; }
+#detail-content p { line-height: 1.55; margin: 0 0 10px; }
+#detail-content pre { font-size: .875rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; background: #f2f6fb; padding: 11px; border-radius: 7px; max-height: 40vh; overflow: auto; }
+@media (max-width: 1000px) { th, td { padding-right: 11px; padding-left: 10px; } th:first-child { padding-left: 17px; } .layout { grid-template-columns: minmax(260px, 295px) minmax(0, 1fr); } }
+@media (max-width: 840px) { .layout { grid-template-columns: 1fr; } .workspace { padding: 26px 20px 40px; }.topbar-inner { padding: 0 20px; } }
+@media (max-width: 510px) { .intro { align-items: start; flex-direction: column; gap: 10px; margin-bottom: 18px; } .brand { font-size: .92rem; } .source-site { font-size: .8rem; } .results-head { align-items: start; flex-direction: column; } .intake, .results-head, .results-foot, .notes, .reports { padding-left: 16px; padding-right: 16px; } .company-meta { padding-left: 16px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>DART 재무 대시보드</div>
+      <a href="https://dart.fss.or.kr/" class="source-site" target="_blank" rel="noopener">금융감독원 전자공시</a>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">기업 재무 비교</h1>
+        <p>사업보고서를 수집하고 한 기업의 최근 3기 재무 정보를 비교합니다.</p>
+      </div>
+      <div class="storage-status"><span></span>이 PC에 저장</div>
+    </section>
+    <div class="local-notice" id="local-notice" hidden>
+      <p>사업보고서 수집과 DB 조회를 사용하려면 <strong>Run_DART_Web.bat</strong>을 실행하세요.</p>
+      <a href="http://127.0.0.1:8765/">실행 중인 대시보드 열기</a>
+    </div>
+    <div class="layout">
+      <aside class="panel intake" aria-labelledby="collect-title">
+        <div class="panel-heading"><h2 id="collect-title">사업보고서 수집</h2><span class="tag">최근 3년</span></div>
+        <form id="collect-form">
+          <label for="company-input">기업 목록</label>
+          <p id="input-help" class="hint">기업명과 사업자등록번호를 한 줄에 하나씩 입력하세요. 엑셀에서 두 열을 복사해 붙여넣을 수도 있습니다.</p>
+          <textarea id="company-input" name="companies" rows="6" required spellcheck="false" aria-describedby="input-help" placeholder="기업명, 000-00-00000"></textarea>
+          <div class="input-meta"><span id="line-count">0개 입력</span><button class="text-button" type="button" id="insert-example">예시 입력</button></div>
+          <button class="primary" id="collect-button" type="submit">수집 시작</button>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </form>
+        <section class="progress-area" aria-labelledby="status-title">
+          <div class="panel-heading"><h3 id="status-title">수집 상태</h3><span class="count" id="job-count" hidden></span></div>
+          <div id="job-results" aria-live="polite"><p class="hint progress-empty">아직 시작한 수집 작업이 없습니다.</p></div>
+        </section>
+      </aside>
+      <section class="panel results" aria-labelledby="financial-heading">
+        <div class="results-head">
+          <div><h2 id="financial-heading">3개년 재무 현황</h2><p class="hint" id="result-caption">기업을 수집하면 여기에 재무 현황이 표시됩니다.</p></div>
+          <div class="company-picker" id="picker-wrap" hidden><label for="company-select">기업 선택</label><select id="company-select"></select></div>
+        </div>
+        <div class="company-meta" id="company-meta" hidden></div>
+        <div class="table-scroll" tabindex="0" aria-label="3개년 재무 비교표">
+          <table>
+            <thead><tr><th scope="col">재무 항목</th><th scope="col">당기<small id="period-0"></small></th><th scope="col">전기<small id="period-1"></small></th><th scope="col">전전기<small id="period-2"></small></th></tr></thead>
+            <tbody id="metric-rows"></tbody>
+          </table>
+        </div>
+        <div class="results-foot"><p><strong>표시 기준</strong> 연결 재무제표 우선 · 금액은 원(KRW) · 수치를 확인할 수 없는 항목은 ‘미확인’</p><button class="text-button" id="method-button" type="button">산정 기준</button></div>
+        <section class="review" id="review-section" aria-labelledby="review-heading" hidden>
+          <h3 id="review-heading">외감사 5개 항목 심사</h3>
+          <p class="hint" id="review-help">선택한 기업의 재무정보와 저장된 보고서 발췌를 OpenAI에 보내 검토합니다.</p>
+          <form id="review-form" action="/review" method="post" target="_blank" rel="noopener" autocomplete="off">
+            <input id="review-number" type="hidden" name="number">
+            <label for="review-key">OpenAI API 키</label>
+            <div class="review-controls">
+              <input id="review-key" name="api_key" type="password" required maxlength="512" autocomplete="off" placeholder="sk-…" aria-describedby="review-help">
+              <button id="review-button" class="primary" type="submit">심사 결과 새 탭에서 보기 ↗</button>
+            </div>
+          </form>
+          <p class="hint" id="review-message" role="status" hidden></p>
+        </section>
+        <section class="notes" aria-labelledby="notes-heading">
+          <div class="notes-heading">
+            <div><h3 id="notes-heading">재무제표 주석</h3><p class="hint">제목을 누르면 공시 주석의 본문과 표를 펼쳐 볼 수 있습니다.</p></div>
+            <div id="note-source" class="note-source" hidden></div>
+          </div>
+          <div class="notes-filters" id="notes-filters" hidden>
+            <div class="notes-filter"><label for="note-period">보고서 결산기</label><select id="note-period"></select></div>
+            <div class="notes-filter" id="note-basis-wrap" hidden><label for="note-basis">재무제표 기준</label><select id="note-basis"></select></div>
+            <div class="notes-search" id="note-search-wrap" hidden><label for="note-search">주석 검색</label><input id="note-search" type="search" placeholder="예: 차입금, 재고자산"></div>
+          </div>
+          <p class="hint notes-status" id="notes-status" role="status">저장된 사업보고서가 있으면 주석이 여기에 표시됩니다.</p>
+          <div class="note-list" id="note-list" hidden></div>
+        </section>
+        <section class="reports" id="reports" hidden aria-labelledby="reports-title"><h3 id="reports-title">저장된 사업보고서</h3><div id="report-list" class="report-list"></div></section>
+      </section>
+    </div>
+  </main>
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-head"><h2 id="detail-title"></h2><form method="dialog"><button class="text-button" aria-label="닫기">닫기</button></form></div>
+    <div id="detail-content"></div>
+  </dialog>
+  <script>
+'use strict';
+
+const byId = (id) => document.getElementById(id);
+const input = byId('company-input');
+const collectButton = byId('collect-button');
+const errorBox = byId('form-error');
+const companySelect = byId('company-select');
+const jobResults = byId('job-results');
+const detailDialog = byId('detail-dialog');
+const filePreview = window.location.protocol === 'file:';
+const notePeriod = byId('note-period');
+const noteBasis = byId('note-basis');
+const noteSearch = byId('note-search');
+const noteList = byId('note-list');
+const notesStatus = byId('notes-status');
+const initialMetrics = {
+  assets: '자산총계', equity: '자본총계', liabilities: '부채총계', revenue: '매출액',
+  operating: '당기영업이익', net: '당기순이익', borrowings: '차입금의존도', debt: '부채비율',
+  going_concern: '계속기업 불확실성 여부',
+};
+let state = { companies: [], job: null, metrics: initialMetrics };
+let selectedNumber = '';
+let lastJobDisplay = '';
+let lastDataDisplay = '';
+let noteCompany;
+let noteReportKey = '';
+let noteSections = {};
+let noteRequest;
+
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+
+function countLines() {
+  const count = input.value.split('\n').filter((line) => line.trim()).length;
+  byId('line-count').textContent = `${count}개 입력`;
+}
+
+function sourceLink(receipt) {
+  const link = element('a', 'DART 공시 원문 열기');
+  link.href = `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${encodeURIComponent(receipt)}`;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  return link;
+}
+
+function formatNumber(value) {
+  const [integer, decimals] = value.split('.');
+  const formatted = BigInt(integer).toLocaleString('ko-KR');
+  return decimals && /[1-9]/.test(decimals) ? `${formatted}.${decimals.replace(/0+$/, '')}` : formatted;
+}
+
+function displayValue(metric, value) {
+  if (metric === 'going_concern') return value;
+  if (metric === 'borrowings' || metric === 'debt') return `${value}%`;
+  return formatNumber(value);
+}
+
+function showDetail(title, nodes) {
+  byId('detail-title').textContent = title;
+  byId('detail-content').replaceChildren(...nodes);
+  detailDialog.showModal();
+}
+
+function showMetric(metric, label, period, datum) {
+  const heading = `${period} · ${label}`;
+  showDetail(heading, [
+    element('p', displayValue(metric, datum.value)),
+    element('pre', datum.evidence),
+    sourceLink(datum.receipt),
+  ]);
+}
+
+function noteTable(rows) {
+  const wrap = element('div', '', 'note-table-scroll');
+  const table = element('table', '', 'note-table');
+  const width = Math.max(...rows.map((row) => row.length));
+  const isAmount = (cell) => /^[-–—]$|^[−+\-]?\(?[\d,.]+\)?%?$/.test(cell);
+  const header = rows.length > 1 && rows[0].length === width && rows[0].every((cell) => !isAmount(cell))
+    && /구분|계정|회사명|기업명|과목|당기|전기|지분율|결산일|기초|기말|공시금액/.test(rows[0].join(' '));
+  if (header) {
+    const row = table.createTHead().insertRow();
+    for (const value of rows[0]) {
+      const cell = element('th', value);
+      cell.scope = 'col';
+      row.append(cell);
+    }
+  }
+  const body = table.createTBody();
+  for (const cells of rows.slice(header ? 1 : 0)) {
+    const row = body.insertRow();
+    if (cells.length === width) {
+      for (const value of cells) row.append(element('td', value, isAmount(value) ? 'number' : ''));
+    } else {
+      // TXT does not retain cell spans. Keep the values in order without guessing their columns.
+      const cell = row.insertCell();
+      cell.colSpan = width;
+      const fragment = element('div', '', 'note-table-fragment');
+      for (const value of cells) fragment.append(element('span', value));
+      cell.append(fragment);
+    }
+  }
+  wrap.append(table);
+  return wrap;
+}
+
+function noteBody(lines) {
+  const body = element('div', '', 'note-body');
+  let rows = [];
+  function flushTable() {
+    if (rows.length) body.append(noteTable(rows));
+    rows = [];
+  }
+  for (const line of lines) {
+    if (line.includes('\t')) {
+      const cells = line.split('\t');
+      if (cells.length === 2 && /^(당기|전기|전전기|당기말|전기말)?$/.test(cells[0]) && /^\(\s*단위/.test(cells[1])) {
+        flushTable();
+        body.append(element('p', cells.filter(Boolean).join(' '), 'note-table-caption'));
+      } else {
+        rows.push(cells);
+      }
+    } else {
+      flushTable();
+      const paragraphs = line.split(/\s\/(?:\s+\/)+\s*|\s\/\s+(?=(?:\d+\.\d+|[가-하]\.|[①-⑳]|\(\d+\))\s)|(?<=[.!?])\s\/\s+/u);
+      for (const paragraph of paragraphs) {
+        const text = paragraph.replace(/^\s*\/\s*|\s*\/\s*$/g, '').trim();
+        if (text) body.append(element('p', text));
+      }
+    }
+  }
+  flushTable();
+  return body;
+}
+
+function renderNotes() {
+  const entries = noteSections[noteBasis.value] || [];
+  const query = noteSearch.value.trim().toLowerCase();
+  const titleMatches = ({ title }) => title.toLowerCase().includes(query);
+  const results = query ? [
+    ...entries.filter(titleMatches),
+    ...entries.filter((entry) => !titleMatches(entry) && entry.lines.some((line) => line.toLowerCase().includes(query))),
+  ] : entries;
+  notesStatus.textContent = results.length ? `${results.length}개 주석` : '검색어와 일치하는 주석이 없습니다.';
+  noteList.hidden = !results.length;
+  noteList.replaceChildren(...results.map(({ title, lines }) => {
+    const accordion = element('details', '', 'note');
+    accordion.setAttribute('name', 'report-notes');
+    accordion.append(element('summary', title));
+    accordion.addEventListener('toggle', () => {
+      if (accordion.open && accordion.children.length === 1) accordion.append(noteBody(lines));
+    });
+    return accordion;
+  }));
+  noteList.scrollTop = 0;
+}
+
+async function loadNotes() {
+  noteRequest?.abort();
+  noteSections = {};
+  noteList.replaceChildren();
+  noteList.hidden = true;
+  byId('note-source').hidden = true;
+  byId('note-basis-wrap').hidden = true;
+  byId('note-search-wrap').hidden = true;
+  noteSearch.value = '';
+  const receipt = notePeriod.value;
+  if (!receipt) {
+    notesStatus.textContent = '저장된 사업보고서가 있으면 주석이 여기에 표시됩니다.';
+    return;
+  }
+  const controller = new AbortController();
+  noteRequest = controller;
+  const preferredBasis = noteCompany.basis;
+  notesStatus.textContent = '사업보고서 주석을 불러오는 중…';
+  byId('note-source').replaceChildren(sourceLink(receipt));
+  byId('note-source').hidden = false;
+  try {
+    const path = `/api/reports/${noteCompany.number}/${receipt}/notes`;
+    const data = await request(path, { signal: controller.signal });
+    if (controller.signal.aborted) return;
+    noteSections = data.sections;
+    const scopes = ['연결', '별도'].filter((basis) => noteSections[basis]?.length);
+    if (!scopes.length) {
+      notesStatus.textContent = '이 사업보고서에서 재무제표 주석을 찾지 못했습니다.';
+      return;
+    }
+    noteBasis.replaceChildren(...scopes.map((basis) => {
+      const option = element('option', `${basis} 주석`);
+      option.value = basis;
+      return option;
+    }));
+    noteBasis.value = scopes.includes(preferredBasis) ? preferredBasis : scopes[0];
+    byId('note-basis-wrap').hidden = false;
+    byId('note-search-wrap').hidden = false;
+    renderNotes();
+  } catch (error) {
+    if (!controller.signal.aborted) notesStatus.textContent = error.message || '사업보고서 주석을 불러오지 못했습니다.';
+  }
+}
+
+function syncNotes(company) {
+  const reports = company?.reports || [];
+  const key = `${company?.number || ''}:${reports.map(({ receipt }) => receipt).join(',')}`;
+  const previous = noteCompany?.number === company?.number ? notePeriod.value : '';
+  noteCompany = company;
+  if (key === noteReportKey) return;
+  noteReportKey = key;
+  byId('notes-filters').hidden = !reports.length;
+  notePeriod.replaceChildren(...reports.map((report) => {
+    const option = element('option', report.period);
+    option.value = report.receipt;
+    return option;
+  }));
+  if (reports.some(({ receipt }) => receipt === previous)) notePeriod.value = previous;
+  loadNotes();
+}
+
+function renderCompany() {
+  const company = state.companies.find((item) => item.number === selectedNumber);
+  byId('review-section').hidden = !company;
+  byId('review-number').value = company?.number || '';
+  byId('review-button').disabled = !company?.reports?.length;
+  const reviewMessage = byId('review-message');
+  if (!company?.reports?.length) {
+    reviewMessage.hidden = false;
+    reviewMessage.textContent = '심사에 사용할 사업보고서를 먼저 수집하세요.';
+  } else if (reviewMessage.dataset.number !== company.number) {
+    reviewMessage.hidden = true;
+  }
+  const periods = company?.periods || [];
+  const meta = byId('company-meta');
+  byId('result-caption').textContent = company
+    ? '값을 누르면 보고서 원문과 추출 근거를 볼 수 있습니다.'
+    : '기업을 수집하면 여기에 재무 현황이 표시됩니다.';
+  meta.hidden = !company;
+  if (company) {
+    const number = company.number.replace(/^(\d{3})(\d{2})(\d{5})$/, '$1-$2-$3');
+    meta.replaceChildren(element('strong', company.name), element('span', number), element('span', `${company.basis} 기준`, 'tag'));
+  }
+  for (let i = 0; i < 3; i += 1) byId(`period-${i}`).textContent = periods[i] || '';
+  const rows = Object.entries(state.metrics).map(([metric, label]) => {
+    const row = document.createElement('tr');
+    if (metric === 'revenue' || metric === 'borrowings' || metric === 'going_concern') row.className = 'group-start';
+    const name = element('th', label);
+    name.scope = 'row';
+    row.append(name);
+    for (let i = 0; i < 3; i += 1) {
+      const period = periods[i];
+      const datum = company?.metrics[metric]?.[period];
+      const cell = document.createElement('td');
+      if (datum) {
+        const value = displayValue(metric, datum.value);
+        const button = element('button', value, 'cell-button');
+        button.type = 'button';
+        button.setAttribute('aria-label', `${period} ${label} ${value}, 출처 보기`);
+        if (datum.value === '있음' || datum.value.startsWith('-')) button.classList.add('negative');
+        if (datum.value === '없음') button.classList.add('good');
+        button.addEventListener('click', () => showMetric(metric, label, period, datum));
+        cell.append(button);
+      } else {
+        cell.append(element('span', company ? '미확인' : '—', 'missing'));
+      }
+      row.append(cell);
+    }
+    return row;
+  });
+  byId('metric-rows').replaceChildren(...rows);
+  syncNotes(company);
+
+  const reports = company?.reports || [];
+  byId('reports').hidden = !reports.length;
+  byId('report-list').replaceChildren(...reports.map((report) => {
+    const link = element('a', `(${report.period})사업보고서`, 'report-link');
+    link.href = '#report-list';
+    link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      try {
+        const file = await request(`/api/reports/${company.number}/${report.receipt}`);
+        const url = URL.createObjectURL(new Blob([file.text], {type: 'text/plain;charset=utf-8'}));
+        const download = document.createElement('a');
+        download.href = url;
+        download.download = file.name;
+        download.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } catch (error) {
+        showError(error.message);
+      }
+    });
+    link.append(element('small', ' TXT'));
+    return link;
+  }));
+}
+
+function renderJob() {
+  const summary = JSON.stringify(state.job);
+  if (summary === lastJobDisplay) return;
+  lastJobDisplay = summary;
+  const job = state.job;
+  collectButton.disabled = Boolean(job?.running);
+  collectButton.textContent = job?.running ? '수집 중…' : '수집 시작';
+  byId('job-count').hidden = !job;
+  if (!job) return;
+  const statuses = { waiting: '대기', working: '수집 중', done: '완료', partial: '일부 완료', error: '실패' };
+  const finished = job.items.filter((item) => ['done', 'partial', 'error'].includes(item.status)).length;
+  byId('job-count').textContent = `${finished}/${job.items.length}개 처리`;
+  jobResults.replaceChildren(...job.items.map((item) => {
+    const row = element('div', '', 'job-item');
+    const head = element('div', '', 'job-head');
+    head.append(element('strong', item.name), element('span', statuses[item.status], `status-label ${item.status}`));
+    row.append(head, element('p', item.detail, 'hint'));
+    return row;
+  }));
+}
+
+const bridgeQueue = [];
+const frameId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+let sequence = 0;
+let activeRequest = null;
+let ready = false;
+function sendToStreamlit(type, extra = {}) {
+  window.parent.postMessage({isStreamlitMessage: true, type, ...extra}, '*');
+}
+function sendNext() {
+  if (!ready || activeRequest || !bridgeQueue.length) return;
+  activeRequest = bridgeQueue.shift();
+  sendToStreamlit('streamlit:setComponentValue', {dataType: 'json', value: activeRequest.value});
+}
+function request(path, options = {}) {
+  return new Promise((resolve, reject) => {
+    const value = {id: `${frameId}-${++sequence}`, path, body: options.body || ''};
+    bridgeQueue.push({value, resolve, reject});
+    sendNext();
+  });
+}
+window.addEventListener('message', (event) => {
+  if (event.source !== window.parent || event.data?.type !== 'streamlit:render') return;
+  const {reply, registeredKey} = event.data.args;
+  const keyInput = byId('review-key');
+  keyInput.required = !registeredKey;
+  keyInput.placeholder = registeredKey ? '등록된 키 사용 · 비워 두어도 됩니다' : 'sk-…';
+  if (activeRequest && reply?.id === activeRequest.value.id) {
+    const finished = activeRequest;
+    activeRequest = null;
+    if (reply.error) finished.reject(new Error(reply.error));
+    else finished.resolve(reply.data);
+  }
+  ready = true;
+  sendNext();
+});
+sendToStreamlit('streamlit:componentReady', {apiVersion: 1});
+const resize = () => sendToStreamlit('streamlit:setFrameHeight', {height: document.body.scrollHeight});
+new ResizeObserver(resize).observe(document.body);
+resize();
+
+function showError(message) {
+  errorBox.textContent = message;
+  errorBox.hidden = !message;
+}
+
+async function refresh() {
+  const data = await request('/api/state');
+  state = data;
+  renderJob();
+  const snapshot = JSON.stringify(data.companies);
+  if (snapshot === lastDataDisplay) return;
+  lastDataDisplay = snapshot;
+  if (!data.companies.some((company) => company.number === selectedNumber)) {
+    selectedNumber = data.companies[0]?.number || '';
+  }
+  byId('picker-wrap').hidden = !data.companies.length;
+  companySelect.replaceChildren(...data.companies.map((company) => {
+    const option = element('option', `${company.name} (${company.number.slice(-5)})`);
+    option.value = company.number;
+    return option;
+  }));
+  companySelect.value = selectedNumber;
+  renderCompany();
+}
+
+async function poll() {
+  try {
+    await refresh();
+  } catch (error) {
+    showError('대시보드 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.');
+  } finally {
+    window.setTimeout(poll, state.job?.running ? 1000 : 3000);
+  }
+}
+
+input.addEventListener('input', () => { countLines(); showError(''); });
+byId('insert-example').addEventListener('click', () => {
+  const example = '삼성전자, 124-81-00998\n아모레퍼시픽, 106-86-43373';
+  input.value = input.value.trim() ? `${input.value.trimEnd()}\n${example}` : example;
+  countLines();
+  showError('');
+  input.focus();
+});
+companySelect.addEventListener('change', () => { selectedNumber = companySelect.value; renderCompany(); });
+byId('review-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const popup = window.open('about:blank', '_blank');
+  const message = byId('review-message');
+  message.dataset.number = selectedNumber;
+  message.hidden = false;
+  if (!popup) {
+    message.textContent = '팝업을 허용한 뒤 심사를 다시 실행하세요.';
+    return;
+  }
+  popup.opener = null;
+  popup.document.title = '외감사 심사 결과';
+  popup.document.body.textContent = '보고서를 대조하고 심사 결과를 작성하는 중입니다…';
+  const keyInput = byId('review-key');
+  const body = JSON.stringify({number: selectedNumber, api_key: keyInput.value});
+  keyInput.value = '';
+  message.textContent = '새 탭에서 결과를 준비 중입니다.';
+  try {
+    const data = await request('/review', {body});
+    const url = URL.createObjectURL(new Blob([data.html], {type: 'text/html;charset=utf-8'}));
+    if (!popup.closed) popup.location.replace(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 300000);
+    message.textContent = '외감사 심사 결과가 준비되었습니다.';
+  } catch (error) {
+    if (!popup.closed) popup.document.body.textContent = error.message;
+    message.textContent = error.message;
+  }
+});
+notePeriod.addEventListener('change', loadNotes);
+noteBasis.addEventListener('change', renderNotes);
+noteSearch.addEventListener('input', renderNotes);
+byId('method-button').addEventListener('click', () => showDetail('재무 항목 산정 기준', [
+  element('p', '연결 재무제표를 우선 적용합니다. 연결 재무제표가 없는 기업은 별도 재무제표를 사용합니다. 최신 보고서에 공시된 비교 수치를 우선 사용하며 필요한 경우 같은 기준의 이전 보고서로 보완합니다.'),
+  element('p', '차입금의존도 = 재무상태표에서 식별한 차입금 및 사채 합계 ÷ 자산총계 × 100. 별도로 표시된 리스부채는 제외합니다.'),
+  element('p', '부채비율 = 부채총계 ÷ 자본총계 × 100. 분모가 0 이하이거나 필요한 원문 값을 확인하지 못하면 미확인으로 표시합니다.'),
+  element('p', '계속기업 불확실성 여부는 사업보고서 감사의견 표의 해당 항목을 근거로 표시합니다. 빈칸이나 누락은 미확인입니다.'),
+]));
+byId('collect-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (filePreview) return;
+  showError('');
+  collectButton.disabled = true;
+  try {
+    await request('/api/collect', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ companies: input.value }),
+    });
+    await refresh();
+  } catch (error) {
+    showError(error.message);
+    collectButton.disabled = Boolean(state.job?.running);
+  }
+});
+
+renderCompany();
+countLines();
+if (filePreview) {
+  document.body.classList.add('file-preview');
+  byId('local-notice').hidden = false;
+  collectButton.disabled = true;
+} else {
+  poll();
+}
+  </script>
+</body>
+</html>
