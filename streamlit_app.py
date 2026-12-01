@@ -1,3 +1,4 @@
+import os
 import re
 from base64 import b64encode
 from pathlib import Path
@@ -101,12 +102,19 @@ with notes_tab:
 with review_tab:
     st.subheader('외감사 5개 항목 심사')
     st.caption(f'{MODEL} · 선택 기업의 재무정보와 보고서 발췌를 OpenAI에 전송합니다.')
+    try:
+        registered_key = st.secrets.get('OPENAI_API_KEY', '')
+    except FileNotFoundError:
+        registered_key = ''
+    registered_key = str(registered_key or os.environ.get('OPENAI_API_KEY', '')).strip()
     with st.form('review', clear_on_submit=True):
+        if registered_key:
+            st.caption('등록된 API 키를 사용합니다. 다른 키를 입력하면 이번 요청에만 적용됩니다.')
         key = st.text_input('OpenAI API 키', type='password', max_chars=512)
         analyze = st.form_submit_button('심사 결과 보기', type='primary', disabled=not bool(company['reports']))
     if analyze:
         st.session_state.pop('review_result', None)
-        key = key.strip()
+        key = key.strip() or registered_key
         if not re.fullmatch(r'sk-[!-~]+', key):
             st.error('유효한 OpenAI API 키를 입력하세요.')
         else:
